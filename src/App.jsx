@@ -1,35 +1,53 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import { useState, useEffect } from "react";
+import ProveedorForm from "./components/ProveedorForm";
+import ProveedorList from "./components/ProveedorList";
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [proveedores, setProveedores] = useState([]);
+
+  // Cargar proveedores desde LocalStorage
+  useEffect(() => {
+    const data = localStorage.getItem("proveedores");
+    if (data) {
+      setProveedores(JSON.parse(data));
+    }
+  }, []);
+
+  // Guardar proveedores en LocalStorage cuando cambia la lista
+  useEffect(() => {
+    localStorage.setItem("proveedores", JSON.stringify(proveedores));
+  }, [proveedores]);
+
+  // Crear proveedor
+  const addProveedor = (proveedor) => {
+    setProveedores([...proveedores, { id: Date.now(), ...proveedor }]);
+  };
+
+  // Editar proveedor
+  const updateProveedor = (id, updatedProveedor) => {
+    setProveedores(
+      proveedores.map((p) => (p.id === id ? { ...p, ...updatedProveedor } : p))
+    );
+  };
+
+  // Eliminar proveedor
+  const deleteProveedor = (id) => {
+    setProveedores(proveedores.filter((p) => p.id !== id));
+  };
 
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.jsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
+    <div className="min-h-screen bg-gray-100 p-6">
+      <h1 className="text-3xl font-bold text-center mb-6">
+        Gestión de Proveedores
+      </h1>
+      <ProveedorForm addProveedor={addProveedor} />
+      <ProveedorList
+        proveedores={proveedores}
+        updateProveedor={updateProveedor}
+        deleteProveedor={deleteProveedor}
+      />
+    </div>
+  );
 }
 
-export default App
+export default App;
